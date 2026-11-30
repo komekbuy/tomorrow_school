@@ -12,8 +12,8 @@ func main() {
 		return
 	}
 
-	input := os.Args(1)
-	output := os.Args(2)
+	input := os.Args[1]
+	output := os.Args[2]
 
 	data, err := os.ReadFile(input)
 	if err != nil {
@@ -21,18 +21,28 @@ func main() {
 		return
 	}
 
-	text := string(data) //подсмотрел
+	text := string(data)
+	words := strings.Fields(text)
 
-	words := strings.Field(text) //подсмотрел
-
-	for i, w := range words { //подсмотрел
-		if w == (up) { //подсмотрел
-			words[i-1] = strings.ToUpper(words[i-1]) //подсмотрел
+	for i, w := range words {
+		if w == "(up)" {
+			words[i-1] = strings.ToUpper(words[i-1])
 		}
 	}
 
 	result := []string{}
+
 	for _, w := range words {
-		if w != 
+		if w != "(up)" {
+			result = append(result, w)
+		}
+	}
+
+	text = strings.Join(result, " ")
+
+	err = os.WriteFile(output, []byte(text), 0644)
+	if err != nil {
+		fmt.Println("error", err)
+		return
 	}
 }
