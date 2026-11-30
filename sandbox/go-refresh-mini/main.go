@@ -27,7 +27,6 @@ func main() {
 	for i, w := range words {
 		if w == "(up)" {
 			words[i-1] = strings.ToUpper(words[i-1])
-			//return
 		}
 	}
 
@@ -36,11 +35,10 @@ func main() {
 	for _, w := range words {
 		if w != "(up)" {
 			result = append(result, w)
-			//return
 		}
 	}
 
-	text = strings.Join(result, " ") //подсмотрел
+	text = strings.Join(result, " ")
 
 	err = os.WriteFile(output, []byte(text), 0644)
 	if err != nil {
