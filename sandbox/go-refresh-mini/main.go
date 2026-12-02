@@ -21,7 +21,7 @@ func main() {
 		return
 	}
 
-	text := string(data)
+	text := string(data) //подсмотрел. в начале записал так: "text := string(input)"
 	words := strings.Fields(text)
 
 	for i, w := range words {
@@ -38,7 +38,7 @@ func main() {
 		}
 	}
 
-	text = strings.Join(result, " ")
+	text = strings.Join(result, " ") //подсмотрел. в начале записал так: "words = strings.Join(result, " ")"
 
 	err = os.WriteFile(output, []byte(text), 0644)
 	if err != nil {
