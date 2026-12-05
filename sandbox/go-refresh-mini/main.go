@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -22,6 +23,7 @@ func main() {
 	}
 
 	text := string(data)
+
 	words := strings.Fields(text)
 
 	for i, w := range words {
@@ -35,12 +37,26 @@ func main() {
 			prev := words[i-1]
 			words[i-1] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
 		}
-	}
+	
+		if w == "(up," {
+			num := strings.TrimSuffix(words[i+1], ")") // подсмотрел
+			n, err := strconv.Atoi(num)
+				if err != nil {
+					fmt.Println("error", err)
+					return
+				} // подсмотрел
 
+			for j := 1; j <= n && i-j >= 0; j++ { // подсмотрел
+				words[i-j] = strings.ToUpper(words[i-j]) 
+			}
+	
+			words[i+1] = ""
+		} // подсмотрел
+	} // подсмотрел
+	
 	result := []string{}
-
 	for _, w := range words {
-		if w != "(up)" && w != "(low)" && w != "(cap)" {
+		if w != "(up)" && w != "(low)" && w != "(cap)" && w != "(up," && w != "" {
 			result = append(result, w)
 		}
 	}
