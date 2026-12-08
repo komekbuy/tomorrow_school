@@ -1,25 +1,41 @@
 #!/usr/bin/env python3
 """Собирает конспект из zametki.txt в HTML — по файлу на заметку — для Apple Notes.
 
-Запуск:  python3 konspekt/build.py <папка для html>
-Запись в Заметки (папка «Tomorrow School — конспект», iCloud), по одной заметке:
-    osascript - "<папка>/04.html" <<'EOS'
-    on run argv
-        set html to read (POSIX file (item 1 of argv)) as «class utf8»
-        tell application "Notes" to tell account "iCloud" to make new note at folder "Tomorrow School — конспект" with properties {body:html}
-    end run
-    EOS
-Имя заметки Notes берёт из первой строки (<h1>). Перед повторной записью старую заметку с тем же
-именем убрать, иначе будет дубль. Формат zametki.txt: «=== имя» — новая заметка, «## » — раздел,
-«- » — пункт, ``` — код, «| a | b |» — таблица, `код` в тексте, @@FULLPROGRAM@@ — программа целиком.
+Собрать:             python3 konspekt/build.py <папка для html>
+Собрать и записать:  python3 konspekt/build.py --notes 18 00
+    Заметки 18 и 00 уходят в Заметки (папка «Tomorrow School — конспект», iCloud): новая
+    создаётся, прежняя обновляется на месте. Заметку, которую правил он сам, скрипт оставляет
+    как есть и говорит об этом; заменить её — та же команда с --replace, только после его
+    слова. Подробности в notes.py.
+
+Формат zametki.txt: «=== NN · имя» — новая заметка, «## » — раздел, «- » — пункт, ``` — код,
+«| a | b |» — таблица (первая строка — шапка, строки-разделителя «|---|» нет), `код` в тексте,
+@@FULLPROGRAM@@ — программа целиком из файла FULL ниже.
 """
 import html
 import os
 import re
 import sys
+import tempfile
 
 K = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(K, 'html')
+
+# Разбор команды: необязательная папка для html, потом необязательное «--notes NN NN …»;
+# --replace — заменить заметку, которую правил он (только после его слова)
+REPLACE = '--replace' in sys.argv[1:]
+ARGS = [a for a in sys.argv[1:] if a != '--replace']
+NOTES = []
+if '--notes' in ARGS:
+    cut = ARGS.index('--notes')
+    ARGS, NOTES = ARGS[:cut], ARGS[cut + 1:]
+    if not NOTES:
+        sys.exit('после --notes нужны номера заметок: --notes 18 00')
+if ARGS:
+    OUT = ARGS[0]
+elif NOTES:
+    OUT = tempfile.mkdtemp(prefix='konspekt-')
+else:
+    OUT = os.path.join(K, 'html')
 os.makedirs(OUT, exist_ok=True)
 
 # Программа целиком берётся из эталона ступени; английские строки комментариев и метки убираются
@@ -114,6 +130,19 @@ for title, lines in notes:
     open(path, 'w').write(render(title, lines))
     index.append('%s\t%s' % (num, title))
 open(os.path.join(OUT, 'index.tsv'), 'w').write('\n'.join(index) + '\n')
+if NOTES:
+    # В Заметки идёт только собранное сейчас: номер есть в zametki.txt, имя вида «NN · имя»
+    # (по началу «NN · » заметку потом ищет notes.py)
+    built = {title.split(' ')[0]: title for title, _ in notes}
+    for num in NOTES:
+        if num not in built:
+            sys.exit('нет заметки %s в zametki.txt' % num)
+        if not re.match(r'\d\d · \S', built[num]):
+            sys.exit('имя заметки должно быть «NN · имя»: %s' % built[num])
+    sys.dont_write_bytecode = True
+    import notes as apple_notes
+    sys.exit(apple_notes.push(NOTES, OUT, REPLACE))
+
 print(len(notes), 'заметок')
 for row in index:
     print(row)
