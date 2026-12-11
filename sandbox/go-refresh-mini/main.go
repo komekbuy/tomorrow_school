@@ -65,21 +65,24 @@ func main() {
 			words[i-1] = strconv.FormatInt(n, 10)
 		}
 	}
+
 	result := []string{}
 	for _, w := range words {
 		if w != "(up)" && w != "(low)" && w != "(cap)" && w != "(up," && w != "" && w != "(hex)" && w != "(bin)" {
 			result = append(result, w)
 		}
 	}
+
 	clean := []string{}
 	for _, w := range result {
-		rest := strings.TrimLeft(w, ".,!?:;")
+		rest := strings.TrimLeft(w, ".,!?;:")
 		marks := strings.TrimSuffix(w, rest)
 
 		if marks != "" && len(clean) > 0 {
 			clean[len(clean)-1] = clean[len(clean)-1] + marks
 			w = rest
 		}
+
 		if w != "" {
 			clean = append(clean, w)
 		}
