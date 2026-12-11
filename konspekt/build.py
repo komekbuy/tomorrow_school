@@ -40,7 +40,7 @@ os.makedirs(OUT, exist_ok=True)
 
 # Программа целиком берётся из эталона ступени; английские строки комментариев и метки убираются
 # (для переписывания от руки хватает русских).
-FULL = os.path.join(K, '..', 'sandbox', 'go-refresh-mini', 'try', 'hex-bin-full', 'main.go')
+FULL = os.path.join(K, '..', 'sandbox', 'go-refresh-mini', 'try', 'punct-full', 'main.go')
 lines_full = []
 for line in open(FULL).read().split('\n'):
     line = line.replace(' // ← НОВОЕ', '').rstrip()
