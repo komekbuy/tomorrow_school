@@ -25,6 +25,7 @@
 - 16 go-refresh: теги (hex) и (bin)
 - 17 go-refresh: программа целиком
 - 18 go-refresh: знаки
+- 19 go-refresh: артикль a → an и (cap, N) — начало
 
 ## ✏️ Что было с ошибкой
 - Квадрат Box: было `i <= 4`. От 0 до 4 включительно — это 5 повторов. Для квадрата 4×4 нужно `i < 4`.
@@ -1230,3 +1231,126 @@ text = strings.Join(clean, " ")
 - без `w = rest` слово не пропадает: в `w` остаётся `,and`, и оно ложится целиком
 - на первом круге `clean` пустой: без `len(clean) > 0` номер `-1`, программа падает
 - `clean := []string{}` — до цикла, не внутри
+
+=== 19 · go-refresh: артикль a → an и (cap, N) — начало
+Урок 12.12, ступень 8. Разобраны блок «Артикль» и `(cap, N)`. `(low, N)` и сборка — на следующем уроке.
+
+## Правило школы
+Отдельное слово `a` становится `an`, если следующее слово начинается на `a`, `e`, `i`, `o`, `u` или `h`. Регистр сохраняется: `A` → `An`. Школа велит считать так все слова на `h`, даже где по-английски неправильно.
+- `There it was. A amazing rock!` → `There it was. An amazing rock!`
+- `I saw a owl, a dog and a hat` → `I saw an owl, a dog and an hat`
+- `a house and a cat` → `an house and a cat`
+- `banana a` → `banana a` — буква a внутри слова не трогается, последнее `a` стоит без следующего слова
+Порядок: сначала теги, потом знаки и кавычки, артикль последним. `a (up) owl` → `An owl`: `(up)` сначала делает `A`, потом артикль делает `An`.
+
+## Что значат слова
+| слово | перевод | что значит в программе |
+| `next` | следующий | слово после `a` |
+| `first` | первый | первая буква этого слова, маленькой |
+| `Contains` | содержит | есть ли кусок внутри строки |
+| `ToLower` | в нижний регистр | маленькими буквами |
+
+## Инструмент Contains
+`strings.Contains(где, что)` — есть ли `что` внутри `где`. Отдаёт `true` или `false`.
+```
+fmt.Println(strings.Contains("aeiouh", "o"), strings.Contains("aeiouh", "d"))   // true false
+```
+| `first` | `Contains("aeiouh", first)` | что с `a` |
+| `o` | `true` | `an` |
+| `h` | `true` | `an` |
+| `d` | `false` | остаётся `a` |
+
+## Блок «Артикль» целиком
+Стоит после блока «Кавычки», перед «Склейкой».
+```
+for i, w := range quoted {
+    if strings.ToLower(w) == "a" && i+1 < len(quoted) {
+        next := quoted[i+1]
+        first := strings.ToLower(next[:1])
+        if strings.Contains("aeiouh", first) {
+            quoted[i] = w + "n"
+        }
+    }
+}
+
+text = strings.Join(quoted, " ")
+```
+| строка | что делает |
+| `for i, w := range quoted {` | по каждому готовому слову: `i` — номер, `w` — слово |
+| `if strings.ToLower(w) == "a" && i+1 < len(quoted) {` | слово — `a` или `A`, и справа есть ещё слово |
+| `next := quoted[i+1]` | следующее слово |
+| `first := strings.ToLower(next[:1])` | его первая буква, маленькой |
+| `if strings.Contains("aeiouh", first) {` | первая буква — гласная или `h` |
+| `quoted[i] = w + "n"` | к `a` приклеить `n`: `a` → `an`, `A` → `An` |
+
+## Зачем ToLower(w)
+Твои слова: «и А и а». `ToLower` отдаёт маленькую копию только для сравнения, само `w` не меняется. Поэтому `n` клеится к настоящему `w`, и заглавная остаётся.
+| `w` | `strings.ToLower(w)` | `== "a"` | `w + "n"` |
+| `a` | `a` | `true` | `an` |
+| `A` | `a` | `true` | `An` |
+| `I` | `i` | `false` | не трогаем |
+
+## Круги цикла на примере
+Перед блоком в `quoted`: `[I saw a owl]`.
+| круг `i` | `w` | первое условие | `next` | `first` | `quoted` после |
+| 0 | `I` | `false` | — | — | `[I saw a owl]` |
+| 1 | `saw` | `false` | — | — | `[I saw a owl]` |
+| 2 | `a` | `true` | `owl` | `o` | `[I saw an owl]` |
+| 3 | `owl` | `false` | — | — | `[I saw an owl]` |
+В файле: `I saw an owl`.
+
+## Что сломается без строки
+| правка | вход | что будет |
+| без `&& i+1 < len(quoted)` | `banana a` | в файл ничего не пишется, на экране `panic: runtime error: index out of range [2] with length 2` — на `a` (`i = 1`) берём ячейку 2, а ячеек две: 0 и 1 |
+| `quoted[i] = "an"` вместо `w + "n"` | `A apple fell` | `an apple fell` — заглавная потерялась |
+Защита `i+1 < len(...)` — та же, что в «Кавычках»: «справа есть слово».
+
+## (cap, N) — то же, что (up, N)
+Блок — копия `(up, N)`: тег `(cap,`, число из следующей ячейки, цикл назад на `n` слов, ячейку с числом стираем. Меняется только тело цикла — там строка из `(cap)`.
+```
+if w == "(cap," {
+    num := strings.TrimSuffix(words[i+1], ")")
+    n, err := strconv.Atoi(num)
+    if err != nil {
+        fmt.Println("error", err)
+        return
+    }
+    for j := 1; j <= n && i-j >= 0; j++ {
+        prev := words[i-j]
+        words[i-j] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
+    }
+    words[i+1] = ""
+}
+```
+В фильтре «Без тегов» добавлено `w != "(low,"` и `w != "(cap,"`.
+
+## Круги (cap, N) на примере
+Вход `the brooklyn BRIDGE (cap, 2)`. Ячейки: 0 — `the`, 1 — `brooklyn`, 2 — `BRIDGE`, 3 — `(cap,`, 4 — `2)`. На теге `i = 3`, `n = 2`.
+| `j` | `i-j` | `prev` | стало |
+| 1 | 2 | `BRIDGE` | `Bridge` |
+| 2 | 1 | `brooklyn` | `Brooklyn` |
+| 3 | — | `3 <= 2` → `false`, цикл закончен | — |
+В файле: `the Brooklyn Bridge`.
+
+## (low, N) — разберём на следующем уроке
+```
+if w == "(low," {
+    num := strings.TrimSuffix(words[i+1], ")")
+    n, err := strconv.Atoi(num)
+    if err != nil {
+        fmt.Println("error", err)
+        return
+    }
+    for j := 1; j <= n && i-j >= 0; j++ {
+        words[i-j] = strings.ToLower(words[i-j])
+    }
+    words[i+1] = ""
+}
+```
+
+## Где легко ошибиться
+- `(cap, 2)` меняет два слова перед тегом, а не одно: круги `j → i-j → prev → стало` считай письменно
+- `prev[:1]` — одна первая буква: у `BRIDGE` это `B`, остальное `RIDGE` становится `ridge`
+- без `i+1 < len(quoted)` последнее `a` роняет программу — паника, а не `an`
+- `ToLower(w)` не меняет `w`: `A` становится `An`, а не `an`
+- `a` внутри слова (`banana`, `and`) не трогается: сравниваем слово целиком

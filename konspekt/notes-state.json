@@ -1,7 +1,7 @@
 {
  "00": {
-  "delta": "322986",
-  "text": "0e60f5d58407e30d5101934dd05b3c3944efe36ad58b2b5a819295d64c0e2d2e"
+  "delta": "427912",
+  "text": "c593fdf33302e1b36804720d6143cf45f98a95d96f20366cf69a79c74f8e1d6c"
  },
  "17": {
   "delta": "387179",
@@ -10,5 +10,9 @@
  "18": {
   "delta": "260652",
   "text": "7a8c19d7ad70eff7d7ca6b8e119847de73230fdd32579c108df427cb1b0ec9ac"
+ },
+ "19": {
+  "delta": "0",
+  "text": "402fd6fa7570e5dea7c8d2c72ff53378341c2ad408a9be9c7cc6a02cbf0d5015"
  }
 }
