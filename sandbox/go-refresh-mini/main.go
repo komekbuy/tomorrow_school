@@ -54,6 +54,31 @@ func main() {
 			}
 			words[i+1] = ""
 		}
+		if w == "(low," {
+			num := strings.TrimSuffix(words[i+1], ")")
+			n, err := strconv.Atoi(num)
+			if err != nil {
+				fmt.Println("error", err)
+				return
+			}
+			for j := 1; j <= n && i-j >= 0; j++ {
+				words[i-j] = strings.ToLower(words[i-j])
+			}
+			words[i+1] = ""
+		}
+		if w == "(cap," {
+			num := strings.TrimSuffix(words[i+1], ")")
+			n, err := strconv.Atoi(num)
+			if err != nil {
+				fmt.Println("error", err)
+				return
+			}
+			for j := 1; j <= n && i-j >= 0; j++ {
+				prev := words[i-j]
+				words[i-j] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
+			}
+			words[i+1] = ""
+		}
 		// 7.   там же (hex), (bin)
 		if w == "(hex)" {
 			n, err := strconv.ParseInt(words[i-1], 16, 64)
@@ -75,7 +100,7 @@ func main() {
 	// 8. Фильтр: убрать теги и пустые → result
 	result := []string{}
 	for _, w := range words {
-		if w != "(up)" && w != "(low)" && w != "(cap)" && w != "(up," && w != "" && w != "(hex)" && w != "(bin)" {
+		if w != "(up)" && w != "(low)" && w != "(cap)" && w != "(up," && w != "" && w != "(hex)" && w != "(bin)" && w != "(low," && w != "(cap," {
 			result = append(result, w)
 		}
 	}
@@ -116,9 +141,9 @@ func main() {
 		}
 	}
 
-// иду по словам quoted по одному и помню номер
+	// иду по словам quoted по одному и помню номер
 	for i, w := range quoted {
-//вижу a или A, и номер соседа меньше длины списка
+		//вижу a или A, и номер соседа меньше длины списка
 		if strings.ToLower(w) == "a" && i+1 < len(quoted) {
 			//беру следующее слово
 			next := quoted[i+1]
@@ -129,7 +154,7 @@ func main() {
 				//дописываю к слову n
 				quoted[i] = w + "n"
 			}
-		} 
+		}
 	}
 
 	// 11. Запись: склеить quoted через пробел → в файл; ошибка → сообщить и выйти
