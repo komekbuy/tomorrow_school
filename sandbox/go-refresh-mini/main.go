@@ -116,17 +116,20 @@ func main() {
 		}
 	}
 
-	// Круг по quoted с номером.
+// иду по словам quoted по одному и помню номер
 	for i, w := range quoted {
-		// Если слово — a или A и справа есть сосед: взять соседа и его первую букву маленькой.
-		if strings.ToLower(w) == "a" && i+1 < len(quoted) { // подсмотрел
-			next := quoted[i+1]                // подсмотрел
-			first := strings.ToLower(next[:1]) // подсмотрел
-			// Если эта буква есть среди aeiouh: дописать к слову n.
-			if strings.Contains("aeiouh", first) { // подсмотрел
-				quoted[i] = w + "n" // подсмотрел
+//вижу a или A, и номер соседа меньше длины списка
+		if strings.ToLower(w) == "a" && i+1 < len(quoted) {
+			//беру следующее слово
+			next := quoted[i+1]
+			//беру его первую букву, маленькой
+			first := strings.ToLower(next[:1])
+			//если эта буква среди aeiouh
+			if strings.Contains("aeiuoh", first) {
+				//дописываю к слову n
+				quoted[i] = w + "n"
 			}
-		}
+		} 
 	}
 
 	// 11. Запись: склеить quoted через пробел → в файл; ошибка → сообщить и выйти
