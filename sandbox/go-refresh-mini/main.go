@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"go-refresh-mini/internal/grammar"
 	"os"
 	"strconv"
 	"strings"
@@ -129,15 +130,7 @@ func main() {
 		}
 	}
 
-	for i, w := range quoted {
-		if strings.ToLower(w) == "a" && i+1 < len(quoted) {
-			next := quoted[i+1]
-			first := strings.Contains("aeuoih", strings.ToLower(next[:1]))
-			if first {
-				quoted[i] = w + "n"
-			}
-		}
-	}
+	quoted = grammar.Articles(quoted)
 
 	text = strings.Join(quoted, " ")
 
