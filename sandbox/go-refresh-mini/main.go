@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"go-refresh-mini/internal/grammar"
+	"go-refresh-mini/internal/punct"
 	"go-refresh-mini/internal/quotes"
 	"os"
 	"strconv"
@@ -100,18 +101,7 @@ func main() {
 		}
 	}
 
-	clean := []string{}
-	for _, w := range result {
-		rest := strings.TrimLeft(w, ":;,.!?")
-		marks := strings.TrimSuffix(w, rest)
-		if marks != "" && len(clean) > 0 {
-			clean[len(clean)-1] = clean[len(clean)-1] + marks
-			w = rest
-		}
-		if w != "" {
-			clean = append(clean, w)
-		}
-	}
+	clean := punct.Spacing(result)
 
 	quoted := quotes.Single(clean)
 
