@@ -2,11 +2,12 @@ package main
 
 import (
 	"fmt"
+	"go-refresh-mini/internal/cases"
 	"go-refresh-mini/internal/grammar"
+	"go-refresh-mini/internal/numbers"
 	"go-refresh-mini/internal/punct"
 	"go-refresh-mini/internal/quotes"
 	"os"
-	"strconv"
 	"strings"
 )
 
@@ -28,70 +29,15 @@ func main() {
 	text := string(data)
 	words := strings.Fields(text)
 
-	for i, w := range words {
-		if w == "(up)" {
-			words[i-1] = strings.ToUpper(words[i-1])
-		}
-		if w == "(low)" {
-			words[i-1] = strings.ToLower(words[i-1])
-		}
-		if w == "(cap)" {
-			prev := words[i-1]
-			words[i-1] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
-		}
-		if w == "(up," {
-			num := strings.TrimSuffix(words[i+1], ")")
-			n, err := strconv.Atoi(num)
-			if err != nil {
-				fmt.Println("error", err)
-				return
-			}
-			for j := 1; j <= n && i-j >= 0; j++ {
-				words[i-j] = strings.ToUpper(words[i-j])
-			}
-			words[i+1] = ""
-		}
-		if w == "(low," {
-			num := strings.TrimSuffix(words[i+1], ")")
-			n, err := strconv.Atoi(num)
-			if err != nil {
-				fmt.Println("error", err)
-				return
-			}
-			for j := 1; j <= n && i-j >= 0; j++ {
-				words[i-j] = strings.ToLower(words[i-j])
-			}
-			words[i+1] = ""
-		}
-		if w == "(cap," {
-			num := strings.TrimSuffix(words[i+1], ")")
-			n, err := strconv.Atoi(num)
-			if err != nil {
-				fmt.Println("error", err)
-				return
-			}
-			for j := 1; j <= n && i-j >= 0; j++ {
-				prev := words[i-j]
-				words[i-j] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
-			}
-			words[i+1] = ""
-		}
-		if w == "(hex)" {
-			n, err := strconv.ParseInt(words[i-1], 16, 64)
-			if err != nil {
-				fmt.Println("error", err)
-				return
-			}
-			words[i-1] = strconv.FormatInt(n, 10)
-		}
-		if w == "(bin)" {
-			n, err := strconv.ParseInt(words[i-1], 2, 64)
-			if err != nil {
-				fmt.Println("error", err)
-				return
-			}
-			words[i-1] = strconv.FormatInt(n, 10)
-		}
+	words, err = cases.Transform(words)
+	if err != nil {
+		fmt.Println("error", err)
+		return
+	}
+	words, err = numbers.Convert(words)
+	if err != nil {
+		fmt.Println("error", err)
+		return
 	}
 
 	result := []string{}
