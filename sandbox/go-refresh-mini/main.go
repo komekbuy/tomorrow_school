@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"go-refresh-mini/internal/grammar"
+	"go-refresh-mini/internal/quotes"
 	"os"
 	"strconv"
 	"strings"
@@ -112,23 +113,7 @@ func main() {
 		}
 	}
 
-	quoted := []string{}
-	open := false
-	for i, w := range clean {
-		if w == "'" && open == false && i+1 < len(clean) {
-			clean[i+1] = "'" + clean[i+1]
-			open = true
-			w = ""
-		}
-		if w == "'" && open == true && len(quoted) > 0 {
-			quoted[len(quoted)-1] = quoted[len(quoted)-1] + "'"
-			open = false
-			w = ""
-		}
-		if w != "" {
-			quoted = append(quoted, w)
-		}
-	}
+	quoted := quotes.Single(clean)
 
 	quoted = grammar.Articles(quoted)
 
