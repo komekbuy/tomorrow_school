@@ -1,11 +1,13 @@
 package pipeline
 
 import (
+	"fmt"
 	"go-refresh-mini/internal/cases"
 	"go-refresh-mini/internal/grammar"
 	"go-refresh-mini/internal/numbers"
 	"go-refresh-mini/internal/punct"
 	"go-refresh-mini/internal/quotes"
+	"os"
 	"strings"
 )
 
@@ -37,4 +39,34 @@ func Process(text string) (string, error) {
 	text = strings.Join(quoted, " ")
 
 	return text, nil
+}
+
+func Run(args []string) {
+	if len(args) != 3 {
+		fmt.Println("error: <in> <out>")
+		return
+	}
+
+	input := args[1]
+	output := args[2]
+
+	data, err := os.ReadFile(input)
+	if err != nil {
+		fmt.Println("error", err)
+		return
+	}
+
+	text := string(data)
+
+	text, err = Process(text)
+	if err != nil {
+		fmt.Println("error", err)
+		return
+	}
+
+	err = os.WriteFile(output, []byte(text), 0644)
+	if err != nil {
+		fmt.Println("error", err)
+		return
+	}
 }
