@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
-	"math"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -12,13 +12,14 @@ import (
 func Detect(text string) string {
 	english := []string{"the", "and", "of", "to", "is", "in", "you", "it", "that"}
 	french := []string{"le", "la", "les", "de", "et", "un", "une", "est", "dans", "vous"}
+	accents := []string{"é", "è", "à", "ç", "ô", "î", "û"}
 
 	text = strings.ToLower(text)
 	engCount := 0
 	frCount := 0
 
-	// Signal words: whole words only, punctuation around a word does not count.
-	// Слова-сигналы: только целые слова, знаки вокруг слова не мешают.
+	// Words: each whole word is compared with both lists, punctuation around it is cut off.
+	// Слова: каждое целое слово сравниваем с обоими списками, знаки вокруг отрезаем.
 	for _, w := range strings.Fields(text) {
 		w = strings.Trim(w, ".,!?:;'\"")
 		for _, e := range english {
@@ -33,24 +34,29 @@ func Detect(text string) string {
 		}
 	}
 
-	// Accented letters anywhere in the text are French signals.
-	// Буквы с ударением в любом месте текста — французские сигналы.
-	for _, r := range text {
-		if strings.ContainsRune("éèàçôîû", r) {
-			frCount++
-		}
+	// Letters: every accented letter anywhere in the text is one more French signal.
+	// Буквы: каждая буква с ударением в любом месте текста — ещё один французский сигнал.
+	for _, a := range accents {
+		frCount = frCount + strings.Count(text, a)
 	}
 
+	// No signals at all.
+	// Сигналов нет совсем.
 	total := engCount + frCount
 	if total == 0 {
 		return "Language: Unknown"
 	}
-	if engCount >= frCount {
-		percent := int(math.Round(float64(engCount*100) / float64(total)))
-		return fmt.Sprintf("Language: English (%d%%)", percent)
+
+	// Winner and its share of all signals, rounded to a whole number.
+	// Победитель и его доля от всех сигналов, округлённая до целого.
+	name := "English"
+	winner := engCount
+	if frCount > engCount {
+		name = "French"
+		winner = frCount
 	}
-	percent := int(math.Round(float64(frCount*100) / float64(total)))
-	return fmt.Sprintf("Language: French (%d%%)", percent)
+	percent := (winner*100 + total/2) / total
+	return "Language: " + name + " (" + strconv.Itoa(percent) + "%)"
 }
 
 func main() {
