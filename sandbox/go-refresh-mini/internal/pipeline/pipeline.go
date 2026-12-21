@@ -2,6 +2,7 @@ package pipeline
 
 import (
 	"fmt"
+	"go-refresh-mini/internal/ai"
 	"go-refresh-mini/internal/cases"
 	"go-refresh-mini/internal/grammar"
 	"go-refresh-mini/internal/numbers"
@@ -42,8 +43,10 @@ func Process(text string) (string, error) {
 }
 
 func Run(args []string) {
-	if len(args) != 3 {
-		fmt.Println("error: <in> <out>")
+	// Two files are required, flags may follow them.
+	// Два файла обязательны, после них могут идти флаги.
+	if len(args) < 3 {
+		fmt.Println("error: <in> <out> [--lang]")
 		return
 	}
 
@@ -68,5 +71,13 @@ func Run(args []string) {
 	if err != nil {
 		fmt.Println("error", err)
 		return
+	}
+
+	// Flags after the two files: --lang prints the language of the processed text.
+	// Флаги после двух файлов: --lang печатает язык обработанного текста.
+	for _, flag := range args[3:] {
+		if flag == "--lang" {
+			fmt.Println(ai.Detect(text))
+		}
 	}
 }
