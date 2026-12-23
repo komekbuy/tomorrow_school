@@ -2,6 +2,7 @@ package numbers
 
 import "strconv"
 
+// данная функция переводит шестнадцатеричное и двоичное число в обчные числа
 func Convert(words []string) ([]string, error) {
 	for i, w := range words {
 		if w == "(hex)" {

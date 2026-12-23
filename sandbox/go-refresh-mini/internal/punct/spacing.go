@@ -2,6 +2,7 @@ package punct
 
 import "strings"
 
+// данная функция прилипает отошедшие от слов знаки препинания '.,:;!?'
 func Spacing(result []string) []string {
 	clean := []string{}
 	for _, w := range result {

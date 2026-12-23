@@ -12,6 +12,7 @@ import (
 	"strings"
 )
 
+// данная функция беред входящий текст и проходит по всем функциям как конвейер(pipeline)
 func Process(text string) (string, error) {
 	words := strings.Fields(text)
 
@@ -42,6 +43,7 @@ func Process(text string) (string, error) {
 	return text, nil
 }
 
+// эту функцию вызывает main: проверяет, что даны два файла, читает входной файл, отдаёт текст в Process, пишет результат в выходной файл, а с --lang ещё печатает язык
 func Run(args []string) {
 	// Two files are required, flags may follow them.
 	// Два файла обязательны, после них могут идти флаги.

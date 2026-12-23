@@ -1,5 +1,6 @@
 package quotes
 
+// эта функция прилипает открытые ковычки в начало слова и закрытые в конец слова
 func Single(clean []string) []string {
 	quoted := []string{}
 	open := false
