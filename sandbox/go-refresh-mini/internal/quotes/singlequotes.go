@@ -1,5 +1,7 @@
 package quotes
 
+import "strings"
+
 // эта функция прилипает открытые ковычки в начало слова и закрытые в конец слова
 func Single(clean []string) []string {
 	quoted := []string{}
@@ -10,8 +12,10 @@ func Single(clean []string) []string {
 			open = true
 			w = ""
 		}
-		if w == "'" && open == true && len(quoted) > 0 {
-			quoted[len(quoted)-1] = quoted[len(quoted)-1] + "'"
+		// The closing quote may already carry marks: "'," or "'.".
+		// К закрывающей кавычке уже могли прилипнуть знаки: "'," или "'.".
+		if strings.HasPrefix(w, "'") && strings.Trim(w, "'.,:;!?") == "" && open == true && len(quoted) > 0 {
+			quoted[len(quoted)-1] = quoted[len(quoted)-1] + w
 			open = false
 			w = ""
 		}

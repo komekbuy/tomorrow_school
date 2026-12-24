@@ -3,9 +3,7 @@ package pipeline
 import (
 	"fmt"
 	"go-refresh-mini/internal/ai"
-	"go-refresh-mini/internal/cases"
 	"go-refresh-mini/internal/grammar"
-	"go-refresh-mini/internal/numbers"
 	"go-refresh-mini/internal/punct"
 	"go-refresh-mini/internal/quotes"
 	"os"
@@ -16,20 +14,9 @@ import (
 func Process(text string) (string, error) {
 	words := strings.Fields(text)
 
-	words, err := cases.Transform(words)
+	result, err := Tags(words)
 	if err != nil {
 		return "", err
-	}
-	words, err = numbers.Convert(words)
-	if err != nil {
-		return "", err
-	}
-
-	result := []string{}
-	for _, w := range words {
-		if w != "(up)" && w != "(low)" && w != "(cap)" && w != "(up," && w != "(low," && w != "(cap," && w != "" && w != "(hex)" && w != "(bin)" {
-			result = append(result, w)
-		}
 	}
 
 	clean := punct.Spacing(result)

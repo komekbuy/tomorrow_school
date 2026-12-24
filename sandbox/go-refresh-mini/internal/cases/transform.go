@@ -1,61 +1,26 @@
 package cases
 
-import (
-	"strconv"
-	"strings"
-)
+import "strings"
 
-// данная функция исправляет слова перед тегом: (up) - слово перед ним большими буквами, (low) - маленькими, (cap) - первая буква с большой, (up, n) - слова большими буквами n - сколько слов, (low, n) слова маленькими буквами n - сколько слов, (cap, n) - первая буква с большой n - сколько слов.
-func Transform(words []string) ([]string, error) {
-	// Guards: a tag with no word before it, an empty word or a tag without a number is skipped, not a crash.
-	// Защиты: тег без слова перед ним, пустое слово или тег без числа пропускаем, а не падаем.
-	for i, w := range words {
-		if w == "(up)" && i > 0 {
-			words[i-1] = strings.ToUpper(words[i-1])
+// Transform changes the last n words of the list: up, low or cap.
+// Функция меняет последние n слов списка: up - все буквы большие, low - маленькие, cap - большая только первая.
+func Transform(words []string, tag string, n int) []string {
+	// Go back from the end of the list, but never past its first word.
+	// Идём от конца списка назад, но не дальше первого слова.
+	for j := 1; j <= n && len(words)-j >= 0; j++ {
+		i := len(words) - j
+		if tag == "up" {
+			words[i] = strings.ToUpper(words[i])
 		}
-		if w == "(low)" && i > 0 {
-			words[i-1] = strings.ToLower(words[i-1])
+		if tag == "low" {
+			words[i] = strings.ToLower(words[i])
 		}
-		if w == "(cap)" && i > 0 && words[i-1] != "" {
-			prev := words[i-1]
-			words[i-1] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
-		}
-		if w == "(up," && i+1 < len(words) {
-			num := strings.TrimSuffix(words[i+1], ")")
-			n, err := strconv.Atoi(num)
-			if err != nil {
-				return nil, err
-			}
-			for j := 1; j <= n && i-j >= 0; j++ {
-				words[i-j] = strings.ToUpper(words[i-j])
-			}
-			words[i+1] = ""
-		}
-		if w == "(low," && i+1 < len(words) {
-			num := strings.TrimSuffix(words[i+1], ")")
-			n, err := strconv.Atoi(num)
-			if err != nil {
-				return nil, err
-			}
-			for j := 1; j <= n && i-j >= 0; j++ {
-				words[i-j] = strings.ToLower(words[i-j])
-			}
-			words[i+1] = ""
-		}
-		if w == "(cap," && i+1 < len(words) {
-			num := strings.TrimSuffix(words[i+1], ")")
-			n, err := strconv.Atoi(num)
-			if err != nil {
-				return nil, err
-			}
-			for j := 1; j <= n && i-j >= 0; j++ {
-				prev := words[i-j]
-				if prev != "" {
-					words[i-j] = strings.ToUpper(prev[:1]) + strings.ToLower(prev[1:])
-				}
-			}
-			words[i+1] = ""
+		if tag == "cap" {
+			// Runes are whole letters: "é" takes two bytes, but it is one rune.
+			// Руны - это целые буквы: "é" занимает два байта, но это одна руна.
+			letters := []rune(words[i])
+			words[i] = strings.ToUpper(string(letters[:1])) + strings.ToLower(string(letters[1:]))
 		}
 	}
-	return words, nil
+	return words
 }

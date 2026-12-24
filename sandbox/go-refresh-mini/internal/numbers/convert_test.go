@@ -6,14 +6,25 @@ import (
 )
 
 func TestConvert(t *testing.T) {
-	words := strings.Fields("I have 101 (bin) cats and 1E (hex) dogs")
-	want := "I have 5 (bin) cats and 30 (hex) dogs"
-	list, err := Convert(words)
-	if err != nil {
-		t.Errorf("error: %v", err)
+	// Each case: the words, the base, the expected text.
+	// Каждый случай: слова, основание, ожидаемый текст.
+	tests := []struct {
+		text string
+		base int
+		want string
+	}{
+		{"I have 1E", 16, "I have 30"},
+		{"I have 101", 2, "I have 5"},
+		{"", 16, ""},
 	}
-	got := strings.Join(list, " ")
-	if got != want {
-		t.Errorf("got %q, want %q", got, want)
+	for _, test := range tests {
+		list, err := Convert(strings.Fields(test.text), test.base)
+		if err != nil {
+			t.Errorf("error: %v", err)
+		}
+		got := strings.Join(list, " ")
+		if got != test.want {
+			t.Errorf("got %q, want %q", got, test.want)
+		}
 	}
 }
